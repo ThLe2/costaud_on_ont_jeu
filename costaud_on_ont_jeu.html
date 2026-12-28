@@ -47,6 +47,13 @@ button:focus-visible,input:focus-visible{outline:4px solid #2468e0;outline-offse
 @media(prefers-reduced-motion:no-preference){.hit{animation:h .3s}@keyframes h{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}}
 </style></head><body><main><h1 id="titre"></h1><ol id="steps"></ol>
 <div class="box"><div class="hud" id="hud" hidden><span>Temps <b id="time">00:00</b></span><span id="where"></span><span>Bonnes réponses <b id="pts"></b></span></div><div id="codebar" hidden></div><div class="play"><div id="coach"></div><div id="room" aria-live="polite"></div></div></div></main>
+<script>/* TMK jeu v1 (28/12/2026) : envoie le résultat d'une partie terminée au portail du LMS.
+   Hors du portail, sans effet. Score indicatif, jamais compté dans la note. */
+(function(){var t0=null;
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(t0===null)t0=Date.now()},true)});
+window.tmkPartie=function(score,total,detail,duree){try{
+ if(duree==null)duree=t0===null?0:Math.round((Date.now()-t0)/1000);t0=null;
+ if(parent!==window)parent.postMessage({type:'tmk-jeu',v:1,score:score,total:total,duree_s:duree,detail:detail||{}},'*')}catch(e){}}})();</script>
 <script>{
 /* Les héros des « Costaud » : dessins SVG, m = musculature de 0 à 1 */
 const K='#15120f';let uid=0;
@@ -170,7 +177,7 @@ const BTN={
  cut(w){const k='l'+S.i3,ok=w==J.lasers[S.i3][1];first(k,ok?1:0);if(ok){S.i3++;S.say=J.obstacle.ok;if(S.i3==J.lasers.length)return go('n3')}else{S.sec+=10;S.say='Alarme ! '+M.regle}draw(0,!ok)},
  v4(){const ok=net(S.fix)==net(J.juste);first('r4',ok?1:0);if(ok)return go('n4');S.sec+=10;S.say=`Pas encore. ${J.corrections} mots sont à corriger, sans toucher au reste.`;draw(0,1)},
  noter(n){if(!/\d/.test(S.d[n-1])){S.say='Tapez un chiffre dans la case jaune.';draw();return $('d'+n).focus({preventScroll:true})}go(+n<4?'r'+(+n+1):'code')},
- v5(){if(S.d.includes('')){S.say='Il faut quatre chiffres.';return draw()}S.faux=S.d.map((x,i)=>x!=CODE[i]?i:-1).filter(i=>i>=0);if(!S.faux.length)return go('fin');S.sec+=10;const f=S.faux.map(i=>i+1).join(', ').replace(/, (\d)$/,' et $1');S.rev=S.faux[0]+1;S.say=`Code refusé : à recompter, salle${S.faux.length>1?'s':''} ${f}. Nous avons rouvert la salle ${S.rev} ci-dessous.`;draw(0,1)},
+ v5(){if(S.d.includes('')){S.say='Il faut quatre chiffres.';return draw()}S.faux=S.d.map((x,i)=>x!=CODE[i]?i:-1).filter(i=>i>=0);if(!S.faux.length){tmkPartie(Math.min(20,note()),20,{},S.sec);return go('fin')}S.sec+=10;const f=S.faux.map(i=>i+1).join(', ').replace(/, (\d)$/,' et $1');S.rev=S.faux[0]+1;S.say=`Code refusé : à recompter, salle${S.faux.length>1?'s':''} ${f}. Nous avons rouvert la salle ${S.rev} ci-dessous.`;draw(0,1)},
  tip(){S.sec+=15;S.say=M.regle;draw()}};
 const btn=(a,t,c='',v='')=>`<button type="button" data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
 const foot=a=>`<p class="say">${S.say}</p><div class="row">${a?btn(a,'Valider','go'):''}${btn('tip','Astuce de super costaud (+15 s)')}</div>`;
